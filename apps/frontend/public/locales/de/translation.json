@@ -236,5 +236,10 @@
   "somethingWentWrong": "Etwas ist schiefgelaufen",
   "anUnexpectedErrorHasOccurredPleaseTryAgainLater": "Ein unerwarteter Fehler ist aufgetreten. Bitte versuchen Sie es später erneut.",
   "pageNotFound": "Seite nicht gefunden",
-  "thePageYouAreLookingForDoesNotExist": "Die gesuchte Seite existiert nicht."
+  "thePageYouAreLookingForDoesNotExist": "Die gesuchte Seite existiert nicht.",
+  "sectionVoteLimitExceeded": "Sie haben die maximale Anzahl an Stimmen für diesen Abschnitt überschritten.",
+  "invalidVotesDetected": "Ungültige Stimmen erkannt",
+  "invalidVotesConfirmation": "Ihr Stimmzettel enthält ungültige Stimmen. Diese Stimmen werden möglicherweise nicht gezählt. Möchten Sie Ihren Stimmzettel trotzdem einreichen?",
+  "submitAnyway": "Trotzdem einreichen",
+  "voteForElection": "Sie sind dabei, Ihre Stimme für die folgende Wahl abzugeben:"
 }

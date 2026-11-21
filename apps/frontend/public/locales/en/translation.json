@@ -236,5 +236,10 @@
   "somethingWentWrong": "Something went wrong",
   "anUnexpectedErrorHasOccurredPleaseTryAgainLater": "An unexpected error has occurred. Please try again later.",
   "pageNotFound": "Page not found",
-  "thePageYouAreLookingForDoesNotExist": "The page you are looking for does not exist."
+  "thePageYouAreLookingForDoesNotExist": "The page you are looking for does not exist.",
+  "sectionVoteLimitExceeded": "You have exceeded the maximum number of votes for this section.",
+  "invalidVotesDetected": "Invalid votes detected",
+  "invalidVotesConfirmation": "Your ballot contains invalid votes. These votes may not be counted. Do you want to submit your ballot anyway?",
+  "submitAnyway": "Submit anyway",
+  "voteForElection": "You are about to submit your vote for:"
 }

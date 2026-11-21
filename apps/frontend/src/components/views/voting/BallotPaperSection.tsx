@@ -14,6 +14,7 @@ interface BallotPaperSectionProps {
   votes: Votes;
   totalVotes: number;
   votingHasNotStarted: boolean;
+  allowInvalidVotes: boolean;
   checkboxSelections: CheckboxSelections;
   onCheckboxChange: (
     sectionId: string,
@@ -29,6 +30,7 @@ export const BallotPaperSection = ({
   votes,
   totalVotes,
   votingHasNotStarted,
+  allowInvalidVotes,
   checkboxSelections,
   onCheckboxChange,
 }: BallotPaperSectionProps): JSX.Element => {
@@ -61,7 +63,14 @@ export const BallotPaperSection = ({
           <Text>{section.maxVotesPerCandidate}</Text>
         </Grid.Col>
       </Grid>
-
+      {allowInvalidVotes && sectionVotes > section.maxVotes && (
+        <Text c="orange" size="xs" mt="xs">
+          {t(
+            'sectionVoteLimitExceeded',
+            'The maximum number of votes for this section has been exceeded.',
+          )}
+        </Text>
+      )}
       <Space h="sm" />
 
       <Stack gap="xs">
@@ -73,6 +82,7 @@ export const BallotPaperSection = ({
             ballotPaper={ballotPaper}
             votes={votes}
             sectionVotes={sectionVotes}
+            allowInvalidVotes={allowInvalidVotes}
             totalVotes={totalVotes}
             votingHasNotStarted={votingHasNotStarted}
             selectedCheckboxes={checkboxSelections[section.id]?.[candidate.id] ?? []}
