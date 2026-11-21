@@ -1,6 +1,7 @@
 import { Checkbox, Group, Text } from '@mantine/core';
 import type { SelectableVotingElection } from '@repo/votura-validators';
 import type { JSX } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { Votes } from '../../../utils/createPlainFilledBallotPaper.ts';
 
 type BallotPaper = SelectableVotingElection['ballotPaper'];
@@ -15,6 +16,7 @@ interface CandidateVoteRowProps {
   sectionVotes: number;
   totalVotes: number;
   votingHasNotStarted: boolean;
+  allowInvalidVotes: boolean;
   selectedCheckboxes: boolean[];
   onCheckboxChange: (
     sectionId: string,
@@ -32,6 +34,7 @@ export const CandidateVoteRow = ({
   sectionVotes,
   totalVotes,
   votingHasNotStarted,
+  allowInvalidVotes,
   selectedCheckboxes,
   onCheckboxChange,
 }: CandidateVoteRowProps): JSX.Element => {
@@ -42,12 +45,19 @@ export const CandidateVoteRow = ({
     0,
   );
 
-  const canIncrease =
-    !votingHasNotStarted &&
+  const { t } = useTranslation();
+
+  const isWithinLimits =
     candidateVotes < section.maxVotesPerCandidate &&
     candidateTotalVotes < ballotPaper.maxVotesPerCandidate &&
     sectionVotes < section.maxVotes &&
     totalVotes < ballotPaper.maxVotes;
+
+  const canIncrease = !votingHasNotStarted && (allowInvalidVotes || isWithinLimits);
+
+  const hasExceededCandidateLimits =
+    candidateVotes > section.maxVotesPerCandidate ||
+    candidateTotalVotes > ballotPaper.maxVotesPerCandidate;
 
   return (
     <Group gap="md">
@@ -68,6 +78,11 @@ export const CandidateVoteRow = ({
           );
         })}
       </Group>
+      {allowInvalidVotes && hasExceededCandidateLimits && (
+        <Text c="orange" size="xs">
+          {t('candidateVoteLimitExceeded', 'The vote limit for this candidate has been exceeded.')}
+        </Text>
+      )}
       <Text fw={700}>{candidate.title}</Text>
       <Text>{candidate.description}</Text>
     </Group>
