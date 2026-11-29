@@ -58,15 +58,16 @@ export const VoteValidationView = (): JSX.Element => {
     setIsValidating(true);
     try {
       const response = await axios.post<VoteValidationResponse>(
-        `${apiRoutes.base}/voting/validateVote`,
+        `${apiRoutes.base}${apiRoutes.voting.validateVote}`,
         {
-          votingToken: values.votingToken.trim(),
           cipherText: values.cipherText.trim(),
         },
         {
           headers: {
             // eslint-disable-next-line @typescript-eslint/naming-convention
             Accept: 'application/json',
+            // eslint-disable-next-line @typescript-eslint/naming-convention
+            Authorization: `Bearer ${values.votingToken.trim()}`,
           },
         },
       );
