@@ -226,7 +226,6 @@
   "invalidCipherText": "Invalid cipher text",
   "cipherText": "Cipher text",
   "passwordRequirements": "At least 12 characters with an uppercase letter, a lowercase letter, a number and one of #?!@$%^&*-",
-  "allowRevote": "Allow revote",
   "somethingWentWrong": "Something went wrong",
   "anUnexpectedErrorHasOccurredPleaseTryAgainLater": "An unexpected error has occurred. Please try again later.",
   "pageNotFound": "Page not found",
