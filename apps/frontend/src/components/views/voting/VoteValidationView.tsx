@@ -20,7 +20,8 @@ import { apiRoutes } from '../../../swr/apiRoutes.ts';
 import { HEADER_HEIGHT } from '../../utils.ts';
 import { LoginHeader } from '../login/LoginHeader.tsx';
 
-type ValidationStatus = 'loading' | 'valid' | 'invalid' | 'error';
+type ValidationStatus =
+  'loading' | 'valid' | 'invalid' | 'invalidResponse' | 'invalidToken' | 'error';
 
 interface VoteValidationResponse {
   isValid: boolean;
@@ -33,7 +34,6 @@ export const VoteValidationView = (): JSX.Element => {
   const [isValidating, setIsValidating] = useState(false);
   const [validationModalOpened, setValidationModalOpened] = useState(false);
   const [validationStatus, setValidationStatus] = useState<ValidationStatus>('loading');
-  const [validationMessage, setValidationMessage] = useState('');
 
   const form = useForm({
     mode: 'uncontrolled',
@@ -54,7 +54,6 @@ export const VoteValidationView = (): JSX.Element => {
   const onValidation: Parameters<typeof form.onSubmit>[0] = async (values) => {
     setValidationModalOpened(true);
     setValidationStatus('loading');
-    setValidationMessage('');
     setIsValidating(true);
     try {
       const response = await axios.post<VoteValidationResponse>(
@@ -73,41 +72,50 @@ export const VoteValidationView = (): JSX.Element => {
       );
 
       if (typeof response.data?.isValid !== 'boolean') {
-        throw new Error(
-          t(
-            'invalidVoteValidationResponse',
-            'The validation service returned an invalid response.',
-          ),
-        );
+        setValidationStatus('invalidResponse');
+        return;
       }
 
       setValidationStatus(response.data.isValid ? 'valid' : 'invalid');
-      setValidationMessage(
-        response.data.message ??
-          (response.data.isValid
-            ? t('voteValidationSucceeded', 'Your vote was validated successfully.')
-            : t('voteValidationFailed', 'Your vote could not be validated.')),
-      );
     } catch (error: unknown) {
-      setValidationStatus('error');
-      if (axios.isAxiosError<{ message?: string }>(error)) {
-        setValidationMessage(
-          error.response?.data?.message ??
-            t(
-              'voteValidationRequestFailed',
-              'Could not complete vote validation. Please try again.',
-            ),
-        );
-      } else if (error instanceof Error) {
-        setValidationMessage(error.message);
+      if (axios.isAxiosError(error) && error.response?.status === 401) {
+        setValidationStatus('invalidToken');
       } else {
-        setValidationMessage(
-          t('voteValidationRequestFailed', 'Could not complete vote validation. Please try again.'),
-        );
+        setValidationStatus('error');
       }
     } finally {
       setIsValidating(false);
     }
+  };
+
+  const getValidationMessage = (): string => {
+    switch (validationStatus) {
+      case 'valid':
+        return t('voteValidationSucceeded', 'Your vote was validated successfully.');
+      case 'invalid':
+        return t('voteValidationFailed', 'Your vote could not be validated.');
+      case 'invalidResponse':
+        return t(
+          'invalidVoteValidationResponse',
+          'The validation service returned an invalid response.',
+        );
+      case 'invalidToken':
+        return t(
+          'theInsertedVotingTokenIsInvalidPleaseTryAgain',
+          'The inserted voting token is invalid. Please try again.',
+        );
+      case 'error':
+      case 'loading':
+        return t(
+          'voteValidationRequestFailed',
+          'Could not complete vote validation. Please try again.',
+        );
+    }
+  };
+
+  // The Translation hook didn't work directly in template, so that's the workaround
+  const getValidationModalTitle = (): string => {
+    return t('voteValidation', 'Vote validation');
   };
 
   return (
@@ -155,7 +163,7 @@ export const VoteValidationView = (): JSX.Element => {
             setValidationModalOpened(false);
           }
         }}
-        title={t('voteValidation', 'Vote validation')}
+        title={getValidationModalTitle()}
         centered
         closeOnClickOutside={!isValidating}
         closeOnEscape={!isValidating}
@@ -167,7 +175,7 @@ export const VoteValidationView = (): JSX.Element => {
               <Text>{t('validatingVote', 'Validating your vote...')}</Text>
             </Group>
           ) : (
-            <Text c={validationStatus === 'valid' ? 'green' : 'red'}>{validationMessage}</Text>
+            <Text c={validationStatus === 'valid' ? 'green' : 'red'}>{getValidationMessage()}</Text>
           )}
           <Button
             variant="subtle"
