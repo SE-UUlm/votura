@@ -11,6 +11,7 @@ import {
   type SelectableCandidate,
 } from '@repo/votura-validators';
 import { PublicKey } from '@votura/votura-crypto/index';
+import { generateValidationCiphertext } from '@votura/votura-crypto/utils';
 import { randomUUID } from 'crypto';
 import { cloneDeep } from 'lodash';
 import request from 'supertest';
@@ -1017,6 +1018,23 @@ describe(`POST /voting/castVote`, () => {
       .set('Authorization', `Bearer ${voterToken}`)
       .send(ballotPaper);
     expect(res1.statusCode).toBe(HttpStatusCode.noContent);
+
+    const cipherText = await generateValidationCiphertext(ballotPaper);
+    const validationResponse = await request(app)
+      .post('/voting/validateVote')
+      .set({ authorization: ['Bearer', voterToken].join(' ') })
+      .send({ cipherText });
+
+    expect(validationResponse.statusCode).toBe(HttpStatusCode.ok);
+    expect(validationResponse.body).toMatchObject({ isValid: true });
+
+    const invalidValidationResponse = await request(app)
+      .post('/voting/validateVote')
+      .set({ authorization: ['Bearer', voterToken].join(' ') })
+      .send({ cipherText: `invalid-${cipherText}` });
+
+    expect(invalidValidationResponse.statusCode).toBe(HttpStatusCode.ok);
+    expect(invalidValidationResponse.body).toMatchObject({ isValid: false });
 
     // Second vote
     const res2 = await request(app)

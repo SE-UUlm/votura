@@ -38,6 +38,8 @@ export const migrateToLatest = async (db: Kysely<any>, migrationFolder: string):
   const migrator = new Migrator({
     db,
     provider: createWindowsSafeMigrationProvider(migrationFolder),
+    // Historical migrations are not in alphabetical execution order.
+    allowUnorderedMigrations: true,
   });
 
   const { error, results } = await migrator.migrateToLatest();
