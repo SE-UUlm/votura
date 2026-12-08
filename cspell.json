@@ -15,7 +15,8 @@
     "**/package.json",
     "apps/docs/docs/api/**",
     "*.svg",
-    "*.drawio"
+    "*.drawio",
+    "./skills/**"
   ],
   "words": [
     "accesstoken",
@@ -116,6 +117,8 @@
     "healthcheck",
     "isready",
     "informatik",
-    "revote"
+    "revote",
+    "Stimmvalidierung",
+    "Validierungsdienst"
   ]
 }
