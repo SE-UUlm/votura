@@ -111,6 +111,7 @@ export enum VoterRegisterColumnName {
 
 export enum VoteColumnName {
   encryptedFilledBallotPaper = 'encryptedFilledBallotPaper',
+  validationCiphertext = 'validationCiphertext',
   electionId = 'electionId',
   voterId = 'voterId',
 }

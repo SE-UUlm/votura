@@ -31,6 +31,7 @@ import { createVoterTokensPathObject } from './voterGroups/createVoterTokensPath
 import { voterGroupIdPathObject } from './voterGroups/voterGroupIdPathObject.js';
 import { voterGroupsPathObject } from './voterGroups/voterGroupsPathObject.js';
 import { castVotePathObject } from './voting/castVotePathObject.js';
+import { validateVotePathObject } from './voting/validateVotePathObject.js';
 import { votingElectionsPathObject } from './voting/votingElectionsPathObject.js';
 
 export const voturaOpenApiSchema: OpenAPIV3.Document = {
@@ -157,6 +158,7 @@ export const voturaOpenApiSchema: OpenAPIV3.Document = {
     [`/voterGroups/{${parameter.voterGroupId}}/createVoterTokens`]: createVoterTokensPathObject,
     [`/voting/getElections`]: votingElectionsPathObject,
     [`/voting/castVote`]: castVotePathObject,
+    [`/voting/validateVote`]: validateVotePathObject,
     [`/results/{${parameter.electionId}}`]: resultsPathObject,
     [`/heartbeat`]: heartbeatPathObject,
   },

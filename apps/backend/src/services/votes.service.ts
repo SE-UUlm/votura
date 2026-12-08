@@ -5,6 +5,7 @@ import type {
   Voter as DBVoter,
 } from '@repo/db/types';
 import type { EncryptedFilledBallotPaper } from '@repo/votura-validators';
+import { generateValidationCiphertext } from '@votura/votura-crypto/utils';
 import type { Selectable } from 'kysely';
 
 /**
@@ -20,6 +21,7 @@ export async function persistVote(
   encryptedFilledBallotPaper: EncryptedFilledBallotPaper,
 ): Promise<void> {
   const ballotPaperId: Selectable<DBBallotPaper>['id'] = encryptedFilledBallotPaper.ballotPaperId;
+  const validationCiphertext = await generateValidationCiphertext(encryptedFilledBallotPaper);
 
   // find out if election is private or not
   const election = await db
@@ -36,6 +38,7 @@ export async function persistVote(
       .insertInto('vote')
       .values({
         encryptedFilledBallotPaper: encryptedFilledBallotPaper,
+        validationCiphertext,
         electionId: election.id,
         voterId: election.private ? null : voterId,
       })
@@ -51,6 +54,20 @@ export async function persistVote(
   });
 
   return;
+}
+
+/**
+ * Checks whether a ballot with the given validation ciphertext was persisted.
+ * @param validationCiphertext The ciphertext generated from the encrypted ballot paper
+ */
+export async function isVotePersisted(validationCiphertext: string): Promise<boolean> {
+  const vote = await db
+    .selectFrom('vote')
+    .select('id')
+    .where('validationCiphertext', '=', validationCiphertext)
+    .executeTakeFirst();
+
+  return vote !== undefined;
 }
 
 /**

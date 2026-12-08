@@ -10,6 +10,9 @@ import { backendBaseUrl } from '../runtimeConfig.js';
 
 export const apiRoutes = {
   base: backendBaseUrl,
+  voting: {
+    validateVote: '/voting/validateVote',
+  },
   elections: {
     base: '/elections',
     byId: (id: SelectableElection['id']): string => `/elections/${id}`,

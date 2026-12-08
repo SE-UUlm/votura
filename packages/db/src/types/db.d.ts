@@ -155,6 +155,7 @@ export interface Vote {
   encryptedFilledBallotPaper: Json;
   id: Generated<string>;
   modifiedAt: Generated<Timestamp>;
+  validationCiphertext: string | null;
   voterId: string | null;
 }
 
