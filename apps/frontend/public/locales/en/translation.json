@@ -239,7 +239,6 @@
   "invalidVotesDetected": "Invalid votes detected",
   "invalidVotesConfirmation": "Your ballot contains invalid votes. These votes may not be counted. Do you want to submit your ballot anyway?",
   "submitAnyway": "Submit anyway",
-  "voteForElection": "You are about to submit your vote for:",
   "thePageYouAreLookingForDoesNotExist": "The page you are looking for does not exist.",
   "passwordRequirements": "At least 12 characters with an uppercase letter, a lowercase letter, a number and one of #?!@$%^&*-",
   "candidate": "Candidate",
@@ -263,5 +262,15 @@
   "publish": "Publish",
   "publishResults": "Publish results",
   "resultsPublished": "Results published",
-  "publicResults": "Public results"
+  "publicResults": "Public results",
+  "voteForElection": "You are about to submit your vote for:",
+  "electionAuthor": "Election author",
+  "changeElectionAuthor": "Change election author",
+  "changeElectionAuthorDescription": "Select a new author for this election. Only the author and the administrators are able to see and edit an election.",
+  "currentAuthor": "Current author",
+  "newAuthor": "New author",
+  "selectUser": "Select a user",
+  "electionAuthorChangedSuccessfully": "Election author was changed successfully.",
+  "failedToChangeElectionAuthor": "Failed to change election author.",
+  "electionIsFrozenCannotChangeAuthor": "The election configuration is frozen. The author cannot be changed while the configuration is frozen."
 }

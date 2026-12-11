@@ -239,7 +239,6 @@
   "invalidVotesDetected": "Ungültige Stimmen erkannt",
   "invalidVotesConfirmation": "Ihr Stimmzettel enthält ungültige Stimmen. Diese Stimmen werden möglicherweise nicht gezählt. Möchten Sie Ihren Stimmzettel trotzdem einreichen?",
   "submitAnyway": "Trotzdem einreichen",
-  "voteForElection": "Sie sind dabei, Ihre Stimme für die folgende Wahl abzugeben:",
   "thePageYouAreLookingForDoesNotExist": "Die gesuchte Seite existiert nicht.",
   "passwordRequirements": "Mindestens 12 Zeichen mit Groß- und Kleinbuchstaben, einer Zahl und einem der Zeichen #?!@$%^&*-",
   "candidate": "Kandidat",
@@ -263,5 +262,15 @@
   "publish": "Veröffentlichen",
   "publishResults": "Ergebnis veröffentlichen",
   "resultsPublished": "Ergebnis veröffentlicht",
-  "publicResults": "Öffentliches Ergebnis"
+  "publicResults": "Öffentliches Ergebnis",
+  "voteForElection": "Sie sind dabei, Ihre Stimme für die folgende Wahl abzugeben:",
+  "electionAuthor": "Ersteller der Wahl",
+  "changeElectionAuthor": "Ersteller der Wahl ändern",
+  "changeElectionAuthorDescription": "Wählen Sie einen neuen Ersteller für diese Wahl. Nur der Ersteller und die Administratoren können eine Wahl sehen und bearbeiten.",
+  "currentAuthor": "Aktueller Ersteller",
+  "newAuthor": "Neuer Ersteller",
+  "selectUser": "Benutzer auswählen",
+  "electionAuthorChangedSuccessfully": "Der Ersteller der Wahl wurde erfolgreich geändert.",
+  "failedToChangeElectionAuthor": "Ersteller der Wahl konnte nicht geändert werden.",
+  "electionIsFrozenCannotChangeAuthor": "Die Wahlkonfiguration ist gesperrt. Der Ersteller der Wahl kann nicht geändert werden, solange die Konfiguration gesperrt ist."
 }
