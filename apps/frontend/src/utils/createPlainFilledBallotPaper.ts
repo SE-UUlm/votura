@@ -37,9 +37,20 @@ const createVote = (
   };
 };
 
+const createInvalidVote = (candidateIds: string[]): Record<string, 0 | 1> => {
+  const candidateVotes = Object.fromEntries(candidateIds.map((candidateId) => [candidateId, 0]));
+
+  return {
+    ...candidateVotes,
+    [filledBallotPaperDefaultVoteOption.noVote]: 0,
+    [filledBallotPaperDefaultVoteOption.invalid]: 1,
+  };
+};
+
 export const createPlainFilledBallotPaper = (
   ballotPaper: SelectableVotingElection['ballotPaper'],
   votes: Votes,
+  createInvalidBallot: boolean,
 ): PlainFilledBallotPaper => {
   const sections: PlainFilledBallotPaper['sections'] = {};
 
@@ -48,18 +59,24 @@ export const createPlainFilledBallotPaper = (
 
     const candidateIds = section.candidates.map((candidate) => candidate.id);
 
-    for (const candidateId of candidateIds) {
-      const candidateVotes = votes[section.id]?.[candidateId] ?? 0;
-
-      for (let i = 0; i < candidateVotes; i++) {
-        sectionVotes.push(createVote(candidateIds, candidateId));
+    if (createInvalidBallot) {
+      for (let i = 0; i < section.maxVotes; i++) {
+        sectionVotes.push(createInvalidVote(candidateIds));
       }
-    }
+    } else {
+      for (const candidateId of candidateIds) {
+        const candidateVotes = votes[section.id]?.[candidateId] ?? 0;
 
-    const remainingVotes = section.maxVotes - sectionVotes.length;
+        for (let i = 0; i < candidateVotes; i++) {
+          sectionVotes.push(createVote(candidateIds, candidateId));
+        }
+      }
 
-    for (let i = 0; i < remainingVotes; i++) {
-      sectionVotes.push(createVote(candidateIds));
+      const remainingVotes = section.maxVotes - sectionVotes.length;
+
+      for (let i = 0; i < remainingVotes; i++) {
+        sectionVotes.push(createVote(candidateIds));
+      }
     }
 
     sections[section.id] = {
