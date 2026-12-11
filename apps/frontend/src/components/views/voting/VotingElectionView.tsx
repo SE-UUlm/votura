@@ -167,6 +167,7 @@ export const VotingElectionView = (): JSX.Element => {
     const plainFilledBallotPaper = createPlainFilledBallotPaper(
       selectedElection.ballotPaper,
       votes,
+      selectedElection.allowInvalidVotes && hasInvalidVotes,
     );
 
     const publicKey = new PublicKey(
