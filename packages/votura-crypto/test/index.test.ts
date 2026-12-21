@@ -3,6 +3,7 @@ import { describe, expect } from 'vitest';
 import {
   type Ciphertext,
   getKeyPair,
+  KeyPair,
   Tallying,
   ZeroKnowledgeProof,
   type ZKProof,
@@ -34,6 +35,18 @@ describe('PublicKey', () => {
     );
     expect(encryptedText[1]).toBe(randomness);
   });
+
+  voturaTest('rejects plaintexts outside the ElGamal message range', ({ keyPair, plaintext }) => {
+    const { publicKey } = keyPair;
+
+    expect(() => publicKey.encrypt(0n)).toThrow('Cannot encrypt 0 with El Gamal!');
+    expect(() => publicKey.encrypt(-plaintext)).toThrow(
+      'Message out of range for El Gamal encoding!',
+    );
+    expect(() => publicKey.encrypt(publicKey.getPrimeP())).toThrow(
+      'Message out of range for El Gamal encoding!',
+    );
+  });
 });
 
 describe('PrivateKey', () => {
@@ -43,6 +56,15 @@ describe('PrivateKey', () => {
 
     expect(decryptedText).toBe(plaintext);
   });
+
+  voturaTest(
+    'decrypts ciphertexts produced by the matching public key',
+    ({ keyPair, plaintext }) => {
+      const ciphertext = keyPair.publicKey.encrypt(plaintext, 10n)[0];
+
+      expect(keyPair.privateKey.decrypt(ciphertext)).toBe(plaintext);
+    },
+  );
 
   voturaTest('createDecryptionProof', ({ keyPair, ciphertext }) => {
     const proof = keyPair.privateKey.createDecryptionProof(ciphertext);
@@ -58,6 +80,21 @@ describe('PrivateKey', () => {
     expect(proof.response < keyPair.publicKey.getPrimeQ()).toBe(true);
 
     expect(proof).not.toEqual(proof2);
+  });
+});
+
+describe('KeyPair', () => {
+  voturaTest('rejects primes when q does not divide p - 1', ({ keyPair }) => {
+    expect(
+      () =>
+        new KeyPair(
+          keyPair.publicKey.getPrimeP() + 1n,
+          keyPair.publicKey.getPrimeQ(),
+          keyPair.publicKey.getGenerator(),
+          keyPair.publicKey.getPublicKey(),
+          keyPair.privateKey.getPrivateKey(),
+        ),
+    ).toThrow('Invalid: (p - 1) is not divisible by q');
   });
 });
 
@@ -214,9 +251,43 @@ describe('Tallying', () => {
       expect(sum).toBe(encodedSum);
     });
   });
+
+  voturaTest('rejects empty or inconsistently sized votes', ({ keyPair, randomness }) => {
+    const { publicKey } = keyPair;
+    const ciphertext = publicKey.encrypt(1n, randomness)[0];
+    const tally = new Tallying(publicKey);
+
+    expect(() => tally.aggregateVotes([])).toThrow('Aggregating zero votes.');
+    expect(() => tally.aggregateVotes([[ciphertext, ciphertext], [ciphertext]])).toThrow(
+      'Invalid vote (index 1): expected 2 choices, found 1',
+    );
+  });
 });
 
 describe('ZeroKnowledgeProof', () => {
+  voturaTest(
+    'rejects disjunctive proofs with an out-of-range real index',
+    ({ keyPair, ciphertext }) => {
+      const zkp = new ZeroKnowledgeProof(keyPair.publicKey);
+
+      expect(() => zkp.createDisjunctiveEncryptionProof([ciphertext], -1, 10n)).toThrow(
+        'realIndex is out of bounds',
+      );
+      expect(() => zkp.createDisjunctiveEncryptionProof([ciphertext], 1, 10n)).toThrow(
+        'realIndex is out of bounds',
+      );
+    },
+  );
+
+  voturaTest(
+    'rejects disjunctive proofs when the proof count does not match',
+    ({ keyPair, ciphertext }) => {
+      const zkp = new ZeroKnowledgeProof(keyPair.publicKey);
+
+      expect(zkp.verifyDisjunctiveEncryptionProof([ciphertext], [])).toBe(false);
+    },
+  );
+
   voturaTest('createSimulatedEncryptionProof', ({ keyPair, plaintext, ciphertext }) => {
     const { publicKey } = keyPair;
     const zkp = new ZeroKnowledgeProof(publicKey);
