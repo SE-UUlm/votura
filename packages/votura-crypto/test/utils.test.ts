@@ -1,6 +1,7 @@
 import { gcd, modPow } from 'bigint-crypto-utils';
 import { describe, expect } from 'vitest';
 import {
+  generateValidationCiphertext,
   getBitsOfBigInt,
   getCofactor,
   getFiatShamirChallenge,
@@ -47,5 +48,17 @@ describe('Utility Functions', () => {
     expect(generator).toBeGreaterThan(1n);
     expect(gcd(generator, 23n)).toBe(1n);
     expect(modPow(generator, 2, 23n)).not.toBe(1n);
+    expect(modPow(generator, 11n, 23n)).toBe(1n);
+  });
+
+  voturaTest('generateValidationCiphertext canonicalizes and hashes ballot objects', async () => {
+    const first = await generateValidationCiphertext({ b: 2, a: 1 });
+    const reordered = await generateValidationCiphertext({ a: 1, b: 2 });
+    const changed = await generateValidationCiphertext({ a: 1, b: 3 });
+
+    expect(first).toBe('QyWM_3g_5wNtikMDP4MK38YOwDc4JHNUisdCuIgpJ3c');
+    expect(reordered).toBe(first);
+    expect(changed).not.toBe(first);
+    expect(first).toMatch(/^[A-Za-z0-9_-]{43}$/);
   });
 });
