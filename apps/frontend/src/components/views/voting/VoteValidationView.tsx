@@ -15,7 +15,7 @@ import { useForm } from '@mantine/form';
 import axios from 'axios';
 import { type JSX, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { apiRoutes } from '../../../swr/apiRoutes.ts';
 import { HEADER_HEIGHT } from '../../utils.ts';
 import { LoginHeader } from '../login/LoginHeader.tsx';
@@ -31,6 +31,7 @@ interface VoteValidationResponse {
 export const VoteValidationView = (): JSX.Element => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [isValidating, setIsValidating] = useState(false);
   const [validationModalOpened, setValidationModalOpened] = useState(false);
   const [validationStatus, setValidationStatus] = useState<ValidationStatus>('loading');
@@ -38,8 +39,8 @@ export const VoteValidationView = (): JSX.Element => {
   const form = useForm({
     mode: 'uncontrolled',
     initialValues: {
-      votingToken: '',
-      cipherText: '',
+      votingToken: searchParams.get('votingtoken') ?? '',
+      cipherText: searchParams.get('ciphertext') ?? '',
     },
     validate: {
       votingToken: (value) => {

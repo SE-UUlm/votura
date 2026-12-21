@@ -9,7 +9,7 @@ import {
 import axios from 'axios';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { mutate } from 'swr';
 import { apiRoutes } from '../../../swr/apiRoutes.ts';
 import { toArraySchema } from '../../../swr/toArraySchema.ts';
@@ -20,11 +20,12 @@ import { LoginHeader } from './LoginHeader.tsx';
 export const VoterView = (): JSX.Element => {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const form = useForm({
     mode: 'uncontrolled',
     initialValues: {
-      votingToken: '',
+      votingToken: searchParams.get('votingtoken') ?? '',
     },
     validate: {
       votingToken: (value) => {

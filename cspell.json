@@ -119,6 +119,7 @@
     "informatik",
     "revote",
     "Stimmvalidierung",
-    "Validierungsdienst"
+    "Validierungsdienst",
+    "votingtoken"
   ]
 }
